@@ -5,9 +5,9 @@
 :root {
   /* Light Theme */
   --bg: #fafaf8;
-  --bg-elevated: #ffffff;
-  --bg-subtle: #f2f3f0;
-  --bg-code: #f5f6f4;
+  --bg-elevated: rgba(255, 255, 255, 0.86);
+  --bg-subtle: rgba(242, 243, 240, 0.88);
+  --bg-code: rgba(245, 246, 244, 0.92);
   --text: #181a1f;
   --text-secondary: #4b5260;
   --text-muted: #6c7382;
@@ -34,9 +34,9 @@
 
 [data-theme='dark'] {
   --bg: #111317;
-  --bg-elevated: #171a21;
-  --bg-subtle: #1d212a;
-  --bg-code: #14171d;
+  --bg-elevated: rgba(23, 26, 33, 0.84);
+  --bg-subtle: rgba(29, 33, 42, 0.86);
+  --bg-code: rgba(20, 23, 29, 0.92);
   --text: #eceff4;
   --text-secondary: #b6becb;
   --text-muted: #8892a3;
@@ -107,6 +107,24 @@ a:hover {
 .skip-link:focus {
   left: 12px;
   top: 12px;
+}
+
+/* Ambient Wind & Tree Background Canvas */
+.wind-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+.site-header,
+.container,
+.site-footer {
+  position: relative;
+  z-index: 1;
 }
 
 /* Header & Navigation */
@@ -556,6 +574,8 @@ a:hover {
 
 .pub-item {
   background: var(--bg-elevated);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
   border-radius: var(--radius);
@@ -984,6 +1004,7 @@ a:hover {
 
 /* Print Styles */
 @media print {
+  .wind-canvas,
   .site-header,
   .copy-email-btn,
   .pub-actions,
