@@ -43,7 +43,6 @@
 
       <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
         <a href="#about" class="nav-link">About</a>
-        <a href="#research" class="nav-link">Research</a>
         <a href="#publications" class="nav-link">Publications</a>
         <a href="#projects" class="nav-link">Projects</a>
         <a href="#teaching" class="nav-link">Teaching</a>
@@ -191,48 +190,6 @@
           </span>
         </li>
       </ul>
-    </section>
-
-    <!-- Research -->
-    <section class="section" id="research" aria-labelledby="research-heading">
-      <h2 id="research-heading" class="section-title">Research</h2>
-
-      <article class="research-card">
-        <div class="research-header">
-          <div>
-            <h3>Static Analysis for Parallel Programs</h3>
-            <p class="research-meta">
-              Advisor: <a href="https://people.iith.ac.in/ramakrishna/" target="_blank" rel="noopener noreferrer">Dr. Ramakrishna Upadrasta</a>
-              · IIT Hyderabad Compilers Team
-            </p>
-          </div>
-          <span class="badge-mono">Ongoing</span>
-        </div>
-
-        <p class="research-lead">
-          Developing sound, scalable static analysis techniques to detect memory-safety and concurrency bugs in
-          multi-threaded C/C++ programs without requiring program execution.
-        </p>
-
-        <ul class="clean-list">
-          <li>
-            Formulating static analyses for detecting <strong>data races</strong>, <strong>lifetime violations</strong>,
-            and <strong>synchronization errors</strong> in parallel codebases.
-          </li>
-          <li>
-            Investigating <strong>value-flow analysis frameworks</strong> that model complex software bugs as
-            source–sink graph reachability problems.
-          </li>
-          <li>
-            Identified a new class of concurrency bugs involving the lifetime of stack-allocated variables
-            (<em>Multi-Threaded Use-After-Scope</em>) and proposed a static analysis technique for detecting them.
-          </li>
-          <li>
-            Applied the analysis to multiple open-source, real-world projects, uncovering previously unknown
-            concurrency bugs and publishing the findings at <strong>SAS 2026</strong>.
-          </li>
-        </ul>
-      </article>
     </section>
 
     <!-- Publications -->
