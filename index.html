@@ -44,7 +44,6 @@
       <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
         <a href="#about" class="nav-link">About</a>
         <a href="#publications" class="nav-link">Publications</a>
-        <a href="#projects" class="nav-link">Projects</a>
         <a href="#teaching" class="nav-link">Teaching</a>
         <a href="#education" class="nav-link">Education</a>
       </nav>
@@ -265,86 +264,6 @@
           </div>
         </li>
       </ol>
-    </section>
-
-    <!-- Projects -->
-    <section class="section" id="projects" aria-labelledby="projects-heading">
-      <div class="section-header-row">
-        <h2 id="projects-heading" class="section-title">Selected Projects</h2>
-        <div class="filter-group" role="group" aria-label="Filter projects by area">
-          <button type="button" class="filter-btn is-active" data-filter="all">All</button>
-          <button type="button" class="filter-btn" data-filter="compilers">Compilers &amp; Analysis</button>
-          <button type="button" class="filter-btn" data-filter="ml">Machine Learning</button>
-        </div>
-      </div>
-
-      <div class="project-grid">
-        <article class="project-card" data-category="compilers">
-          <div class="project-top">
-            <h3>Program Analysis &amp; Compiler Optimizations</h3>
-            <span class="project-tag">LLVM</span>
-          </div>
-          <ul class="compact-list">
-            <li>Implemented a <strong>flow-sensitive, intra-procedural Alias Analysis</strong> in LLVM.</li>
-            <li>Developed an <strong>inter-procedural, flow-sensitive Constant Propagation</strong> pass in LLVM.</li>
-          </ul>
-          <div class="tech-pills">
-            <span>LLVM IR</span>
-            <span>C++</span>
-            <span>Dataflow Analysis</span>
-          </div>
-        </article>
-
-        <article class="project-card" data-category="compilers">
-          <div class="project-top">
-            <h3>Arithmetic Intensity Analysis in MLIR</h3>
-            <span class="project-tag">MLIR</span>
-          </div>
-          <ul class="compact-list">
-            <li>
-              Designed and implemented an <strong>MLIR pass</strong> to compute arithmetic intensity for
-              affine-tiled programs, supporting roofline and performance analysis of compute-bound workloads.
-            </li>
-          </ul>
-          <div class="tech-pills">
-            <span>MLIR</span>
-            <span>Affine Dialect</span>
-            <span>C++</span>
-          </div>
-        </article>
-
-        <article class="project-card" data-category="ml">
-          <div class="project-top">
-            <h3>3D Convolutional Neural Network from Scratch</h3>
-            <span class="project-tag">Deep Learning</span>
-          </div>
-          <ul class="compact-list">
-            <li>Built a <strong>3D CNN</strong> from scratch for classifying 3D point-cloud representations of MNIST.</li>
-            <li>Implemented 3D convolution, 3D pooling, and MLP classifier layers; analyzed activation maps and feature retention.</li>
-          </ul>
-          <div class="tech-pills">
-            <span>Python</span>
-            <span>3D CNN</span>
-            <span>NumPy</span>
-          </div>
-        </article>
-
-        <article class="project-card" data-category="ml">
-          <div class="project-top">
-            <h3>Decision Trees &amp; Random Forests</h3>
-            <span class="project-tag">ML</span>
-          </div>
-          <ul class="compact-list">
-            <li>Implemented Decision Tree classifiers using entropy/information gain and Gini index with post-pruning (~88% 10-fold CV accuracy on Wine Quality).</li>
-            <li>Built a Random Forest classifier from scratch and benchmarked accuracy and efficiency against Scikit-learn.</li>
-          </ul>
-          <div class="tech-pills">
-            <span>Python</span>
-            <span>Ensemble Methods</span>
-            <span>Scikit-learn</span>
-          </div>
-        </article>
-      </div>
     </section>
 
     <!-- Teaching -->
