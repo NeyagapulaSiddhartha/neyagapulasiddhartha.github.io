@@ -10,7 +10,7 @@
       const current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
       const next = current === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
-      localStorage.setItem('theme', next);
+      localStorage.setItem('site-theme', next);
     });
   }
 
@@ -143,31 +143,47 @@
     yearEl.textContent = String(new Date().getFullYear());
   }
 
-  // 8. Sacred Peach Tree of Heavenly Wisdom — Swaying Blossoms & Swirling Petals
+  // 8. Living Starry Peach Tree Overlay:
+  //    Blowing petals (left-to-right from the painted peach canopy),
+  //    twinkling stars, flickering stone lantern glow, and valley mist.
   const canvas = document.getElementById('wind-canvas');
   if (canvas && canvas.getContext) {
     const ctx = canvas.getContext('2d');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const IMG_RATIO = 16 / 9;
 
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let treeRoot = null;
-    let blossomAnchors = [];
-    let swirlingPetals = [];
+    let coverRect = { x: 0, y: 0, w: 0, h: 0 };
+    let petals = [];
+    let stars = [];
+    let mistPuffs = [];
     let windRibbons = [];
+    let shootingStar = null;
+    let nextShootAt = 6;
     let rafId = null;
     let lastTimestamp = 0;
     let elapsed = 0;
 
-    function mulberry32(seed) {
-      let a = seed >>> 0;
-      return function () {
-        a |= 0;
-        a = (a + 0x6d2b79f5) | 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    function computeCoverRect() {
+      const vpRatio = width / Math.max(1, height);
+      if (vpRatio > IMG_RATIO) {
+        const w = width;
+        const h = width / IMG_RATIO;
+        coverRect = { x: 0, y: (height - h) * 0.5, w, h };
+      } else {
+        const h = height;
+        const w = height * IMG_RATIO;
+        coverRect = { x: (width - w) * 0.5, y: 0, w, h };
+      }
+    }
+
+    // Map normalized (0..1, 0..1) artwork coordinates into live viewport pixels
+    function mapArtwork(nx, ny) {
+      return {
+        x: coverRect.x + nx * coverRect.w,
+        y: coverRect.y + ny * coverRect.h,
       };
     }
 
@@ -176,249 +192,135 @@
       if (isDark) {
         return {
           isDark: true,
-          hill: 'rgba(26, 22, 34, 0.58)',
-          trunk: [74, 58, 72],
-          trunkHighlight: [140, 108, 128],
-          trunkAlpha: 0.48,
           petals: [
-            [255, 198, 218], // moonlit soft sakura
-            [248, 156, 190], // peach blossom pink
-            [255, 226, 236], // pale glowing blossom white-pink
-            [236, 126, 168], // deep rose peach
-            [255, 214, 186], // warm spiritual golden-peach
+            [247, 184, 224], // luminous sakura pink
+            [233, 152, 214], // lavender-rose blossom
+            [255, 218, 238], // pale moonlit blush
+            [208, 138, 222], // twilight violet-pink
+            [255, 198, 178], // warm lantern-lit peach
           ],
-          cloud: [246, 154, 190],
-          moonCore: 'rgba(255, 236, 242, 0.14)',
-          moonMid: 'rgba(244, 174, 204, 0.065)',
-          ribbon: [255, 194, 218],
-          glow: [255, 210, 195],
-          mobileDim: width < 760 ? 0.58 : 1,
+          glow: [255, 196, 228],
+          ribbon: [232, 190, 240],
+          mist: [158, 192, 238],
         };
       }
       return {
         isDark: false,
-        hill: 'rgba(72, 54, 58, 0.11)',
-        trunk: [72, 50, 52],
-        trunkHighlight: [112, 82, 84],
-        trunkAlpha: 0.30,
         petals: [
-          [236, 132, 166], // rich peach blossom
-          [244, 162, 188], // soft sakura pink
-          [222, 104, 144], // deeper rose petal
-          [249, 194, 210], // blush petal
-          [238, 166, 148], // warm peach-coral
+          [222, 114, 156],
+          [238, 146, 182],
+          [198, 108, 166],
+          [244, 176, 200],
+          [232, 142, 136],
         ],
-        cloud: [240, 150, 180],
-        moonCore: 'rgba(255, 216, 228, 0.24)',
-        moonMid: 'rgba(248, 184, 206, 0.08)',
-        ribbon: [224, 134, 166],
-        glow: [255, 220, 230],
-        mobileDim: width < 760 ? 0.55 : 1,
+        glow: [244, 184, 210],
+        ribbon: [212, 126, 168],
+        mist: [226, 212, 232],
       };
     }
 
-    // Build an ancient, gnarled, wide-spreading peach tree silhouette
-    function buildPeachTree(rand, scale) {
-      const maxDepth = width < 760 ? 4 : 5;
-
-      function makeSubBranch(depth, length, thickness, angleOffset, bendFactor) {
-        const bend = (rand() - 0.45) * length * bendFactor;
-        const node = {
-          depth,
-          maxDepth,
-          length,
-          thickness,
-          angleOffset,
-          bend,
-          phase: rand() * Math.PI * 2,
-          children: [],
-          blossomClouds: [],
-          flowers: [],
-        };
-
-        // Rich pink peach-blossom clouds on outer branches & twigs
-        if (depth >= maxDepth - 2) {
-          const cloudCount = depth === maxDepth ? 3 : 2;
-          for (let c = 0; c < cloudCount; c++) {
-            node.blossomClouds.push({
-              t: 0.35 + (c / cloudCount) * 0.65 + (rand() - 0.5) * 0.14,
-              ox: (rand() - 0.5) * 20,
-              oy: (rand() - 0.5) * 16,
-              r: (depth === maxDepth ? 22 : 17) + rand() * 16,
-              alpha: (depth === maxDepth ? 0.14 : 0.10) + rand() * 0.07,
-              colorIdx: Math.floor(rand() * 4),
-              phase: rand() * Math.PI * 2,
-            });
-          }
-
-          const flowerCount = depth === maxDepth ? 5 + Math.floor(rand() * 3) : 3;
-          for (let f = 0; f < flowerCount; f++) {
-            node.flowers.push({
-              t: 0.25 + rand() * 0.78,
-              ox: (rand() - 0.5) * 26,
-              oy: (rand() - 0.5) * 20,
-              size: 3.4 + rand() * 3.4,
-              rot: rand() * Math.PI * 2,
-              colorIdx: Math.floor(rand() * 5),
-              alpha: 0.36 + rand() * 0.30,
-              phase: rand() * Math.PI * 2,
-            });
-          }
-        }
-
-        if (depth >= maxDepth) {
-          return node;
-        }
-
-        const count = depth <= 2 ? 2 + (rand() > 0.55 ? 1 : 0) : 2;
-        const spread = depth <= 2 ? 0.56 : 0.62;
-
-        for (let i = 0; i < count; i++) {
-          let childAngle;
-          if (count === 2) {
-            childAngle = (i === 0 ? -1 : 1) * spread * (0.62 + rand() * 0.45) - 0.08;
-          } else {
-            const slot = i - 1;
-            childAngle = slot * spread * (0.76 + rand() * 0.32) - 0.06;
-          }
-          const nextLen = length * (0.68 + rand() * 0.14);
-          const nextThick = Math.max(1.2, thickness * (0.62 + rand() * 0.08));
-          node.children.push(
-            makeSubBranch(depth + 1, nextLen, nextThick, childAngle, 0.34)
-          );
-        }
-
-        return node;
-      }
-
-      // Sculpted gnarled ancient trunk (2-part S-curve like Oogway's sacred peach tree)
-      const lowerTrunk = {
-        depth: 0,
-        maxDepth,
-        length: scale * 0.88,
-        thickness: Math.min(Math.max(width * 0.017, 14), 24),
-        angleOffset: 0,
-        bend: -scale * 0.26, // gnarled rightward-then-leftward curve
-        phase: 0.4,
-        children: [],
-        blossomClouds: [],
-        flowers: [],
-      };
-
-      const upperTrunk = {
-        depth: 1,
-        maxDepth,
-        length: scale * 0.72,
-        thickness: lowerTrunk.thickness * 0.72,
-        angleOffset: -0.24, // leans gracefully leftward toward the open sky
-        bend: scale * 0.2,
-        phase: 1.1,
-        children: [],
-        blossomClouds: [],
-        flowers: [],
-      };
-
-      // Three iconic sweeping peach boughs:
-      // 1. Long horizontal-sweeping left bough overhanging the sky
-      const sweepingLeftBough = makeSubBranch(
-        2,
-        scale * 0.78,
-        upperTrunk.thickness * 0.64,
-        -0.78,
-        0.38
-      );
-      // 2. High central-left zenith crown bough
-      const crownBough = makeSubBranch(
-        2,
-        scale * 0.68,
-        upperTrunk.thickness * 0.58,
-        -0.18,
-        0.30
-      );
-      // 3. Outer right balancing bough
-      const rightBough = makeSubBranch(
-        2,
-        scale * 0.56,
-        upperTrunk.thickness * 0.52,
-        0.48,
-        0.34
-      );
-
-      // Low gnarled side-branch jutting leftward from the mid-trunk (classic bonsai character)
-      const lowLeftLimb = makeSubBranch(
-        2,
-        scale * 0.54,
-        lowerTrunk.thickness * 0.42,
-        -1.02,
-        0.36
-      );
-
-      upperTrunk.children.push(sweepingLeftBough, crownBough, rightBough);
-      lowerTrunk.children.push(upperTrunk, lowLeftLimb);
-      return lowerTrunk;
-    }
-
-    function createSwirlingPetal(spawnAtTree) {
-      const fromTree = spawnAtTree && blossomAnchors.length > 0 && Math.random() < 0.84;
+    function createPetal(spawnFromCanopy) {
       let x;
       let y;
 
-      if (fromTree) {
-        const anchor = blossomAnchors[Math.floor(Math.random() * blossomAnchors.length)];
-        x = anchor.x + (Math.random() - 0.5) * 34;
-        y = anchor.y + (Math.random() - 0.5) * 26;
-      } else if (spawnAtTree) {
-        x = width + 14 + Math.random() * 60;
-        y = height * (0.12 + Math.random() * 0.72);
+      if (spawnFromCanopy) {
+        // Spawn right along the painted pink peach branches in the upper-left/mid-left
+        const pick = Math.random();
+        let nx;
+        let ny;
+        if (pick < 0.55) {
+          // Sweeping main blossom boughs reaching rightward
+          nx = 0.12 + Math.random() * 0.44;
+          ny = 0.04 + Math.random() * 0.36;
+        } else if (pick < 0.85) {
+          // Upper-left crown canopy
+          nx = 0.0 + Math.random() * 0.34;
+          ny = 0.0 + Math.random() * 0.28;
+        } else {
+          // Entering from far left breeze
+          nx = -0.02;
+          ny = 0.05 + Math.random() * 0.55;
+        }
+        const pt = mapArtwork(nx, ny);
+        x = pt.x;
+        y = pt.y;
       } else {
         x = Math.random() * width;
         y = Math.random() * height;
       }
 
-      const depthScale = 0.6 + Math.random() * 0.72;
-      // ~60% of petals gently ascend in the Oogway wind stream; ~40% float softly downward
-      const ascending = Math.random() < 0.62;
-      const luminous = Math.random() < 0.28;
+      const depthScale = 0.62 + Math.random() * 0.72;
+      // Gentle mix of ascending wind-carried petals and softly drifting petals
+      const ascending = Math.random() < 0.42;
 
       return {
         x,
         y,
-        size: (4.6 + Math.random() * 4.8) * depthScale,
+        size: (4.2 + Math.random() * 5.0) * depthScale,
         depthScale,
         ascending,
-        luminous,
-        speedX: 28 + Math.random() * 36,
-        driftY: ascending ? -(10 + Math.random() * 18) : 8 + Math.random() * 14,
+        luminous: Math.random() < 0.32,
+        speedX: 28 + Math.random() * 44, // blowing left -> right
+        driftY: ascending ? -(6 + Math.random() * 14) : 7 + Math.random() * 16,
         rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 2.4,
+        rotSpeed: (Math.random() - 0.5) * 2.5,
         flip: Math.random() * Math.PI * 2,
-        flipSpeed: 1.6 + Math.random() * 2.2,
-        swirlPhase: Math.random() * Math.PI * 2,
-        swirlFreq: 1.0 + Math.random() * 1.4,
-        swirlAmp: 16 + Math.random() * 24,
+        flipSpeed: 1.5 + Math.random() * 2.4,
+        wavePhase: Math.random() * Math.PI * 2,
+        waveFreq: 0.9 + Math.random() * 1.4,
+        waveAmp: 12 + Math.random() * 20,
         colorIdx: Math.floor(Math.random() * 5),
-        baseAlpha: (0.34 + Math.random() * 0.36) * (0.72 + depthScale * 0.28),
-        age: spawnAtTree ? 0 : 1.4,
+        baseAlpha: (0.42 + Math.random() * 0.42) * (0.72 + depthScale * 0.28),
+        age: spawnFromCanopy ? 0 : 1.5,
       };
     }
 
-    function initWindRibbons() {
-      windRibbons = [];
-      const count = width < 760 ? 2 : 4;
+    function initStars() {
+      stars = [];
+      const count = width < 760 ? 28 : 56;
       for (let i = 0; i < count; i++) {
-        windRibbons.push({
-          x: Math.random() * width,
-          y: height * (0.2 + i * 0.19) + (Math.random() - 0.5) * 50,
-          length: 160 + Math.random() * 180,
-          speed: 70 + Math.random() * 45,
-          amp: 12 + Math.random() * 14,
-          liftSlope: -0.14 - Math.random() * 0.14, // gently sweeps skyward!
+        stars.push({
+          nx: 0.34 + Math.random() * 0.65,
+          ny: 0.02 + Math.random() * 0.52,
+          r: 0.8 + Math.random() * 1.55,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.9 + Math.random() * 2.2,
+          tint: Math.random() < 0.25 ? [255, 224, 242] : [224, 238, 255],
+        });
+      }
+    }
+
+    function initMist() {
+      mistPuffs = [];
+      const count = width < 760 ? 4 : 7;
+      for (let i = 0; i < count; i++) {
+        mistPuffs.push({
+          x: width * (0.38 + Math.random() * 0.7),
+          y: height * (0.78 + Math.random() * 0.22),
+          rx: 150 + Math.random() * 180,
+          ry: 38 + Math.random() * 34,
+          speed: 7 + Math.random() * 10,
+          alpha: 0.045 + Math.random() * 0.055,
           phase: Math.random() * Math.PI * 2,
         });
       }
     }
 
-    // Authentic rounded peach-blossom petal with subtle heart notch
+    function initWindRibbons() {
+      windRibbons = [];
+      const count = width < 760 ? 2 : 3;
+      for (let i = 0; i < count; i++) {
+        windRibbons.push({
+          x: Math.random() * width,
+          y: height * (0.18 + i * 0.22),
+          length: 150 + Math.random() * 160,
+          speed: 72 + Math.random() * 42,
+          amp: 10 + Math.random() * 12,
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
+    }
+
     function drawPeachPetal(x, y, size, angle, scaleY, fillStyle, glowStyle) {
       ctx.save();
       ctx.translate(x, y);
@@ -426,7 +328,7 @@
 
       if (glowStyle) {
         ctx.beginPath();
-        ctx.arc(0, 0, size * 1.9, 0, Math.PI * 2);
+        ctx.arc(0, 0, size * 2.1, 0, Math.PI * 2);
         ctx.fillStyle = glowStyle;
         ctx.fill();
       }
@@ -434,9 +336,9 @@
       ctx.scale(1, scaleY);
       ctx.beginPath();
       ctx.moveTo(-size * 0.85, 0);
-      ctx.bezierCurveTo(-size * 0.4, -size * 0.78, size * 0.58, -size * 0.68, size * 0.92, -size * 0.14);
+      ctx.bezierCurveTo(-size * 0.38, -size * 0.78, size * 0.56, -size * 0.66, size * 0.92, -size * 0.14);
       ctx.quadraticCurveTo(size * 0.66, 0, size * 0.92, size * 0.14);
-      ctx.bezierCurveTo(size * 0.58, size * 0.68, -size * 0.4, size * 0.78, -size * 0.85, 0);
+      ctx.bezierCurveTo(size * 0.56, size * 0.66, -size * 0.38, size * 0.78, -size * 0.85, 0);
       ctx.closePath();
 
       ctx.fillStyle = fillStyle;
@@ -444,214 +346,138 @@
       ctx.restore();
     }
 
-    // Miniature 5-petal peach blossom nestled in the tree canopy
-    function drawPeachFlower(x, y, size, rot, fillStyle, centerStyle) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.fillStyle = fillStyle;
+    function drawLanternGlow(time, palette) {
+      if (!palette.isDark) return;
+      // Stone lantern sits at (0.345, 0.635) in assets/peach-tree-bg.jpg
+      const pt = mapArtwork(0.345, 0.635);
+      const flicker =
+        0.86 +
+        0.09 * Math.sin(time * 5.7) +
+        0.05 * Math.sin(time * 13.3 + 1.1);
+      const r = Math.min(coverRect.w, coverRect.h) * 0.15 * (0.96 + flicker * 0.06);
 
-      for (let p = 0; p < 5; p++) {
-        ctx.save();
-        ctx.rotate((p * Math.PI * 2) / 5);
+      const grad = ctx.createRadialGradient(pt.x, pt.y, r * 0.04, pt.x, pt.y, r);
+      grad.addColorStop(0, `rgba(255, 224, 130, ${(0.36 * flicker).toFixed(3)})`);
+      grad.addColorStop(0.32, `rgba(255, 148, 42, ${(0.18 * flicker).toFixed(3)})`);
+      grad.addColorStop(1, 'rgba(255, 120, 20, 0)');
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawStars(dt, time, palette) {
+      if (!palette.isDark) return;
+
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        const pt = mapArtwork(s.nx, s.ny);
+        if (pt.x < -10 || pt.x > width + 10 || pt.y < -10 || pt.y > height + 10) continue;
+
+        const twinkle = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase));
+        const rgb = s.tint;
         ctx.beginPath();
-        ctx.ellipse(size * 0.62, 0, size * 0.58, size * 0.36, 0, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(twinkle * 0.78).toFixed(3)})`;
+        ctx.fill();
+
+        // Occasional delicate 4-point star glint on brighter stars
+        if (s.r > 1.85 && twinkle > 0.72) {
+          const arm = s.r * 3.2 * twinkle;
+          ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${((twinkle - 0.6) * 0.9).toFixed(3)})`;
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(pt.x - arm, pt.y);
+          ctx.lineTo(pt.x + arm, pt.y);
+          ctx.moveTo(pt.x, pt.y - arm);
+          ctx.lineTo(pt.x, pt.y + arm);
+          ctx.stroke();
+        }
+      }
+
+      // Rare peaceful shooting star drifting across the upper-right sky
+      if (!shootingStar && time >= nextShootAt) {
+        shootingStar = {
+          x: width * (0.52 + Math.random() * 0.28),
+          y: height * (0.06 + Math.random() * 0.16),
+          vx: 310 + Math.random() * 120,
+          vy: 110 + Math.random() * 60,
+          life: 0,
+          maxLife: 0.75,
+        };
+        nextShootAt = time + 12 + Math.random() * 14;
+      }
+
+      if (shootingStar) {
+        shootingStar.life += dt;
+        shootingStar.x += shootingStar.vx * dt;
+        shootingStar.y += shootingStar.vy * dt;
+        const progress = shootingStar.life / shootingStar.maxLife;
+        if (progress >= 1) {
+          shootingStar = null;
+        } else {
+          const alpha = Math.sin(progress * Math.PI) * 0.75;
+          const tailX = shootingStar.x - shootingStar.vx * 0.16;
+          const tailY = shootingStar.y - shootingStar.vy * 0.16;
+          const grad = ctx.createLinearGradient(shootingStar.x, shootingStar.y, tailX, tailY);
+          grad.addColorStop(0, `rgba(255, 244, 252, ${alpha.toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(200, 224, 255, 0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(shootingStar.x, shootingStar.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+        }
+      }
+    }
+
+    function updateAndDrawMist(dt, time, palette) {
+      if (!palette.isDark) return;
+      for (let i = 0; i < mistPuffs.length; i++) {
+        const m = mistPuffs[i];
+        m.x += m.speed * dt;
+        if (m.x - m.rx > width + 40) {
+          m.x = width * 0.35 - m.rx;
+        }
+        const y = m.y + Math.sin(time * 0.4 + m.phase) * 6;
+        const grad = ctx.createRadialGradient(m.x, y, m.ry * 0.1, m.x, y, m.rx);
+        grad.addColorStop(0, `rgba(${palette.mist[0]}, ${palette.mist[1]}, ${palette.mist[2]}, ${m.alpha.toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(158, 192, 238, 0)');
+
+        ctx.save();
+        ctx.translate(m.x, y);
+        ctx.scale(1, m.ry / m.rx);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, m.rx, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
-
-      ctx.beginPath();
-      ctx.arc(0, 0, size * 0.24, 0, Math.PI * 2);
-      ctx.fillStyle = centerStyle;
-      ctx.fill();
-      ctx.restore();
     }
 
-    function drawSkyAndHill(palette) {
-      // Soft luminous moonlit halo behind the Peach Tree crown
-      const moonX = width < 760 ? width * 0.84 : width * 0.81;
-      const moonY = height * 0.24;
-      const moonR = Math.min(width, height) * (width < 760 ? 0.34 : 0.38);
-
-      const grad = ctx.createRadialGradient(moonX, moonY, moonR * 0.04, moonX, moonY, moonR);
-      grad.addColorStop(0, palette.moonCore);
-      grad.addColorStop(0.45, palette.moonMid);
-      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Subtle moon disc in dark mode for the iconic Kung Fu Panda twilight mood
-      if (palette.isDark) {
-        ctx.beginPath();
-        ctx.arc(moonX, moonY, Math.min(width, height) * 0.052, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 240, 246, ${(0.085 * palette.mobileDim).toFixed(3)})`;
-        ctx.fill();
-      }
-
-      // Gentle cliffside / hilltop mound grounding the ancient tree at bottom-right
-      ctx.beginPath();
-      ctx.moveTo(width * 0.66, height + 6);
-      ctx.quadraticCurveTo(width * 0.85, height - Math.min(height * 0.085, 68), width + 20, height - Math.min(height * 0.045, 36));
-      ctx.lineTo(width + 20, height + 10);
-      ctx.closePath();
-      ctx.fillStyle = palette.hill;
-      ctx.fill();
-    }
-
-    function drawBranch(node, x, y, parentAngle, time, windNow, gustNow, palette, blossomQueue) {
-      const depthRatio = (node.depth + 1) / (node.maxDepth + 1);
-      const elastic = Math.pow(depthRatio, 1.48);
-      const localWind = windNow + Math.sin(time * 1.75 + node.phase - node.depth * 0.35) * 0.25;
-      const sway = (localWind * 0.11 + gustNow * 0.1) * elastic;
-      const angle = parentAngle + node.angleOffset - sway;
-
-      const endX = x + Math.cos(angle) * node.length;
-      const endY = y + Math.sin(angle) * node.length;
-
-      const perpAngle = angle - Math.PI / 2;
-      const dynamicBend = node.bend - sway * node.length * 0.2;
-      const ctrlX = (x + endX) * 0.5 + Math.cos(perpAngle) * dynamicBend;
-      const ctrlY = (y + endY) * 0.5 + Math.sin(perpAngle) * dynamicBend;
-
-      const branchAlpha =
-        palette.trunkAlpha * (1 - node.depth * 0.075) * palette.mobileDim;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
-      ctx.strokeStyle = `rgba(${palette.trunk[0]}, ${palette.trunk[1]}, ${palette.trunk[2]}, ${branchAlpha.toFixed(3)})`;
-      ctx.lineWidth = node.thickness;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-
-      // Subtle moonlit edge highlight on main gnarled trunk & boughs
-      if (node.depth <= 2) {
-        ctx.beginPath();
-        ctx.moveTo(x - 1.2, y - 0.8);
-        ctx.quadraticCurveTo(ctrlX - 1.2, ctrlY - 0.8, endX - 1, endY - 0.8);
-        ctx.strokeStyle = `rgba(${palette.trunkHighlight[0]}, ${palette.trunkHighlight[1]}, ${palette.trunkHighlight[2]}, ${(branchAlpha * 0.32).toFixed(3)})`;
-        ctx.lineWidth = Math.max(1, node.thickness * 0.26);
-        ctx.stroke();
-      }
-
-      // Queue blossom canopy clusters & flowers so they layer softly over the branches
-      if (node.blossomClouds.length > 0 || node.flowers.length > 0) {
-        blossomQueue.push({
-          node,
-          x,
-          y,
-          ctrlX,
-          ctrlY,
-          endX,
-          endY,
-          sway,
-        });
-      }
-
-      if (node.depth >= node.maxDepth - 1) {
-        blossomAnchors.push({ x: endX, y: endY });
-      }
-
-      for (let i = 0; i < node.children.length; i++) {
-        drawBranch(
-          node.children[i],
-          endX,
-          endY,
-          angle,
-          time,
-          windNow,
-          gustNow,
-          palette,
-          blossomQueue
-        );
-      }
-    }
-
-    function drawBlossomCanopy(blossomQueue, time, windNow, gustNow, palette) {
-      // Pass 1: Soft billowing pink blossom clouds
-      for (let q = 0; q < blossomQueue.length; q++) {
-        const item = blossomQueue[q];
-        const { node, x, y, ctrlX, ctrlY, endX, endY } = item;
-
-        for (let c = 0; c < node.blossomClouds.length; c++) {
-          const cl = node.blossomClouds[c];
-          const t = Math.max(0, Math.min(1, cl.t));
-          const inv = 1 - t;
-          const drift = Math.sin(time * 2.1 + cl.phase) * (2.5 + gustNow * 3.5);
-          const cx = inv * inv * x + 2 * inv * t * ctrlX + t * t * endX + cl.ox - drift;
-          const cy = inv * inv * y + 2 * inv * t * ctrlY + t * t * endY + cl.oy + Math.cos(time * 1.7 + cl.phase) * 1.5;
-
-          const rgb = palette.petals[cl.colorIdx];
-          const alpha = cl.alpha * palette.mobileDim;
-          const grad = ctx.createRadialGradient(cx, cy, cl.r * 0.1, cx, cy, cl.r);
-          grad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(alpha * 1.35).toFixed(3)})`);
-          grad.addColorStop(0.65, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(alpha * 0.55).toFixed(3)})`);
-          grad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
-
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(cx, cy, cl.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // Pass 2: Individual 5-petal peach blossoms fluttering on the canopy
-      const centerColor = palette.isDark
-        ? `rgba(255, 224, 172, ${(0.45 * palette.mobileDim).toFixed(3)})`
-        : `rgba(214, 146, 86, ${(0.38 * palette.mobileDim).toFixed(3)})`;
-
-      for (let q = 0; q < blossomQueue.length; q++) {
-        const item = blossomQueue[q];
-        const { node, x, y, ctrlX, ctrlY, endX, endY } = item;
-
-        for (let f = 0; f < node.flowers.length; f++) {
-          const fl = node.flowers[f];
-          const t = Math.max(0, Math.min(1, fl.t));
-          const inv = 1 - t;
-          const flutter = Math.sin(time * 2.8 + fl.phase + windNow) * (2.2 + gustNow * 3.2);
-          const fx = inv * inv * x + 2 * inv * t * ctrlX + t * t * endX + fl.ox - flutter;
-          const fy = inv * inv * y + 2 * inv * t * ctrlY + t * t * endY + fl.oy + Math.cos(time * 2.2 + fl.phase) * 1.4;
-
-          const rgb = palette.petals[fl.colorIdx];
-          const alpha = fl.alpha * palette.mobileDim;
-          drawPeachFlower(
-            fx,
-            fy,
-            fl.size,
-            fl.rot + Math.sin(time * 2 + fl.phase) * 0.18,
-            `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha.toFixed(3)})`,
-            centerColor
-          );
-        }
-      }
-    }
-
-    function updateAndDrawWindRibbons(dt, time, gustNow, palette) {
-      const alpha = (0.045 + gustNow * 0.06) * palette.mobileDim;
+    function updateAndDrawRibbons(dt, time, gustNow, palette) {
+      const alpha = (palette.isDark ? 0.05 : 0.045) + gustNow * 0.055;
       ctx.strokeStyle = `rgba(${palette.ribbon[0]}, ${palette.ribbon[1]}, ${palette.ribbon[2]}, ${alpha.toFixed(3)})`;
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 1.25;
       ctx.lineCap = 'round';
 
       for (let i = 0; i < windRibbons.length; i++) {
         const r = windRibbons[i];
-        r.x -= (r.speed + gustNow * 105) * dt;
-        r.y += r.liftSlope * (r.speed * 0.32) * dt;
-
-        if (r.x + r.length < -50 || r.y < -60) {
-          r.x = width + 40 + Math.random() * 140;
-          r.y = height * (0.28 + Math.random() * 0.6);
+        r.x += (r.speed + gustNow * 95) * dt;
+        if (r.x - r.length > width + 60) {
+          r.x = -r.length - Math.random() * 140;
+          r.y = height * (0.14 + Math.random() * 0.56);
         }
 
         ctx.beginPath();
-        const steps = 16;
+        const steps = 14;
         for (let k = 0; k <= steps; k++) {
           const frac = k / steps;
           const px = r.x + frac * r.length;
-          const py =
-            r.y -
-            frac * r.length * r.liftSlope +
-            Math.sin(frac * Math.PI * 2 + time * 1.9 + r.phase) * r.amp;
+          const py = r.y + Math.sin(frac * Math.PI * 2 - time * 1.9 + r.phase) * r.amp;
           if (k === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
@@ -660,35 +486,41 @@
     }
 
     function updateAndDrawPetals(dt, time, windNow, gustNow, palette) {
-      for (let i = 0; i < swirlingPetals.length; i++) {
-        const p = swirlingPetals[i];
+      for (let i = 0; i < petals.length; i++) {
+        const p = petals[i];
         p.age += dt;
 
-        const vx = -(p.speedX + windNow * 42 + gustNow * 84) * p.depthScale;
-        const swirl = Math.sin(time * p.swirlFreq + p.swirlPhase) * p.swirlAmp;
-        const gustLift = p.ascending ? -gustNow * 36 : -gustNow * 10;
-        const vy = (p.driftY + swirl + gustLift) * p.depthScale;
+        // Blowing left-to-right from the painted peach tree across the night sky
+        const vx = (p.speedX + windNow * 38 + gustNow * 82) * p.depthScale;
+        const waveY = Math.sin(time * p.waveFreq + p.wavePhase) * p.waveAmp;
+        const gustLift = p.ascending ? -gustNow * 28 : -gustNow * 8;
+        const vy = (p.driftY + waveY + gustLift) * p.depthScale;
 
         p.x += vx * dt;
         p.y += vy * dt;
-        p.rot += (p.rotSpeed - gustNow * 1.5) * dt;
-        p.flip += (p.flipSpeed + gustNow * 2.0) * dt;
+        p.rot += (p.rotSpeed + gustNow * 1.4) * dt;
+        p.flip += (p.flipSpeed + gustNow * 1.8) * dt;
 
-        if (p.x < -40 || p.y < -50 || p.y > height + 40) {
-          swirlingPetals[i] = createSwirlingPetal(true);
+        if (p.x > width + 40 || p.y < -50 || p.y > height + 40) {
+          petals[i] = createPetal(true);
           continue;
         }
 
-        const fadeIn = Math.min(1, p.age / 0.7);
-        const leftFade = p.x < 100 ? Math.max(0, (p.x + 30) / 130) : 1;
-        const topFade = p.y < 70 ? Math.max(0, (p.y + 30) / 100) : 1;
-        const alpha = p.baseAlpha * fadeIn * leftFade * topFade * palette.mobileDim;
+        const fadeIn = Math.min(1, p.age / 0.75);
+        const rightFade = p.x > width - 110 ? Math.max(0, (width + 30 - p.x) / 140) : 1;
+        const topFade = p.y < 60 ? Math.max(0, (p.y + 30) / 90) : 1;
+        const alpha =
+          p.baseAlpha *
+          fadeIn *
+          rightFade *
+          topFade *
+          (palette.isDark ? 1 : 0.72);
 
         const rgb = palette.petals[p.colorIdx];
-        const scaleY = 0.34 + 0.66 * Math.abs(Math.cos(p.flip));
+        const scaleY = 0.32 + 0.68 * Math.abs(Math.cos(p.flip));
         const glowStyle =
           p.luminous && palette.isDark
-            ? `rgba(${palette.glow[0]}, ${palette.glow[1]}, ${palette.glow[2]}, ${(alpha * 0.24).toFixed(3)})`
+            ? `rgba(${palette.glow[0]}, ${palette.glow[1]}, ${palette.glow[2]}, ${(alpha * 0.25).toFixed(3)})`
             : null;
 
         drawPeachPetal(
@@ -708,40 +540,15 @@
 
       const palette = getPalette();
       const windNow =
-        0.54 +
-        0.3 * Math.sin(elapsed * 0.52) +
-        0.2 * Math.sin(elapsed * 1.24 + 0.7);
-      const gustNow = Math.pow(Math.max(0, Math.sin(elapsed * 0.26 + 0.35)), 3) * 0.92;
+        0.55 +
+        0.3 * Math.sin(elapsed * 0.5) +
+        0.2 * Math.sin(elapsed * 1.27 + 0.6);
+      const gustNow = Math.pow(Math.max(0, Math.sin(elapsed * 0.24 + 0.4)), 3) * 0.9;
 
-      // Moonlit twilight halo & hilltop silhouette
-      drawSkyAndHill(palette);
-
-      // Ethereal ascending wind ribbons
-      updateAndDrawWindRibbons(dt, elapsed, gustNow, palette);
-
-      // Ancient gnarled Peach Tree of Heavenly Wisdom
-      if (treeRoot) {
-        blossomAnchors = [];
-        const blossomQueue = [];
-        const baseX = width < 760 ? width * 0.94 : width * 0.90;
-        const baseY = height - Math.min(height * 0.03, 22);
-        const trunkAngle = -Math.PI / 2 - 0.1;
-
-        drawBranch(
-          treeRoot,
-          baseX,
-          baseY,
-          trunkAngle,
-          elapsed,
-          windNow,
-          gustNow,
-          palette,
-          blossomQueue
-        );
-        drawBlossomCanopy(blossomQueue, elapsed, windNow, gustNow, palette);
-      }
-
-      // Swirling peach blossom petals drifting away on the wind
+      drawStars(dt, elapsed, palette);
+      drawLanternGlow(elapsed, palette);
+      updateAndDrawMist(dt, elapsed, palette);
+      updateAndDrawRibbons(dt, elapsed, gustNow, palette);
       updateAndDrawPetals(dt, elapsed, windNow, gustNow, palette);
     }
 
@@ -753,23 +560,22 @@
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const rand = mulberry32(20080606);
-      const scale = Math.min(Math.max(height * 0.24, 135), 220);
-      treeRoot = buildPeachTree(rand, scale);
-
+      computeCoverRect();
+      initStars();
+      initMist();
       initWindRibbons();
 
-      const targetPetals = width < 760 ? 24 : 48;
-      if (swirlingPetals.length === 0) {
+      const targetPetals = width < 760 ? 30 : 62;
+      if (petals.length === 0) {
         for (let i = 0; i < targetPetals; i++) {
-          swirlingPetals.push(createSwirlingPetal(false));
+          petals.push(createPetal(false));
         }
-      } else if (swirlingPetals.length < targetPetals) {
-        while (swirlingPetals.length < targetPetals) {
-          swirlingPetals.push(createSwirlingPetal(false));
+      } else if (petals.length < targetPetals) {
+        while (petals.length < targetPetals) {
+          petals.push(createPetal(false));
         }
-      } else if (swirlingPetals.length > targetPetals) {
-        swirlingPetals.length = targetPetals;
+      } else if (petals.length > targetPetals) {
+        petals.length = targetPetals;
       }
 
       if (reducedMotion) {
