@@ -3,255 +3,131 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Siddhartha Neyagapula — PhD Scholar, IIT Hyderabad</title>
-  <meta name="description" content="Siddhartha Neyagapula — PhD Scholar in Computer Science and Engineering at IIT Hyderabad. Research in Static Program Analysis, Compilers, LLVM/MLIR, and Polyhedral Compilation." />
+  <title>Siddhartha Neyagapula</title>
+  <meta name="description" content="Siddhartha Neyagapula — PhD student in Computer Science and Engineering at IIT Hyderabad. Static program analysis, polyhedral compilation, abstract interpretation, and compiler optimizations." />
   <meta name="author" content="Siddhartha Neyagapula" />
 
-  <!-- Open Graph -->
-  <meta property="og:title" content="Siddhartha Neyagapula — PhD Scholar, IIT Hyderabad" />
-  <meta property="og:description" content="PhD Scholar in CSE at IIT Hyderabad researching Static Program Analysis, Compilers, and Polyhedral Compilation." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://neyagapulasiddhartha.github.io/" />
-
-  <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
 
-  <!-- Prevent theme flash -->
   <script>
     (function () {
-      const stored = localStorage.getItem('theme');
+      const saved = localStorage.getItem('theme');
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const theme = stored || (prefersDark ? 'dark' : 'light');
-      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
     })();
   </script>
 
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
-
-  <!-- Top Navigation -->
-  <header class="site-header" id="top">
-    <div class="header-inner">
-      <a href="#top" class="site-brand" aria-label="Siddhartha Neyagapula home">
-        <span class="brand-monogram" aria-hidden="true">SN</span>
-        <span class="brand-name">Siddhartha Neyagapula</span>
-      </a>
-
-      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
-        <a href="#about" class="nav-link">About</a>
-        <a href="#publications" class="nav-link">Publications</a>
-        <a href="#teaching" class="nav-link">Teaching</a>
-        <a href="#education" class="nav-link">Education</a>
-      </nav>
-
-      <div class="header-actions">
-        <button
-          type="button"
-          class="icon-btn"
-          id="theme-toggle"
-          aria-label="Toggle color theme"
-          title="Toggle light/dark mode"
-        >
-          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          class="icon-btn menu-toggle"
-          id="menu-toggle"
-          aria-label="Toggle navigation menu"
-          aria-expanded="false"
-          aria-controls="site-nav"
-        >
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-            <path d="M4 7h16M4 12h16M4 17h16"></path>
-          </svg>
-        </button>
+  <div class="page">
+    <nav class="topnav" aria-label="Page navigation">
+      <div class="topnav-links">
+        <a href="#news">News</a>
+        <a href="#publications">Publications</a>
+        <a href="#teaching">Teaching</a>
+        <a href="#education">Education</a>
       </div>
-    </div>
-  </header>
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme">
+        dark
+      </button>
+    </nav>
 
-  <main id="main-content" class="container">
-    <!-- Hero / Header Block (Typography-driven, no photo) -->
-    <section class="hero" id="about" aria-labelledby="hero-name">
-      <div class="hero-kicker">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>PhD Scholar · Computer Science &amp; Engineering</span>
-      </div>
-
-      <h1 id="hero-name" class="hero-name">Siddhartha Neyagapula</h1>
-
-      <p class="hero-affiliation">
-        <a href="https://compilers.cse.iith.ac.in/" target="_blank" rel="noopener noreferrer">Compilers Group</a>,
-        <a href="https://cse.iith.ac.in/" target="_blank" rel="noopener noreferrer">Department of Computer Science and Engineering</a>,
+    <header class="intro">
+      <h1>Siddhartha Neyagapula</h1>
+      <p class="affiliation">
+        PhD Student, <a href="https://cse.iith.ac.in/" target="_blank" rel="noopener noreferrer">Department of Computer Science and Engineering</a><br />
         <a href="https://iith.ac.in/" target="_blank" rel="noopener noreferrer">Indian Institute of Technology Hyderabad</a>
       </p>
 
-      <div class="hero-bio">
-        <p>
-          I am a PhD scholar in the Department of Computer Science and Engineering at
-          <strong>IIT Hyderabad</strong>, advised by
-          <a href="https://people.iith.ac.in/ramakrishna/" target="_blank" rel="noopener noreferrer">Dr. Ramakrishna Upadrasta</a>
-          in the <a href="https://compilers.cse.iith.ac.in/" target="_blank" rel="noopener noreferrer">Compilers Team</a>.
-          Prior to starting my PhD, I completed my M.Tech in Computer Science and Engineering at IIT Hyderabad.
-        </p>
-        <p>
-          My research lies at the intersection of <strong>static program analysis</strong> and
-          <strong>compiler optimization</strong>.
-        </p>
-      </div>
+      <p class="contact">
+        <a href="mailto:cs26resch11010@iith.ac.in" class="mono">cs26resch11010@iith.ac.in</a>
+        <span class="sep">/</span>
+        <a href="https://github.com/NeyagapulaSiddhartha" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span class="sep">/</span>
+        <a href="https://compilers.cse.iith.ac.in/" target="_blank" rel="noopener noreferrer">Compilers Group</a>
+      </p>
 
-      <div class="hero-links" aria-label="Contact and academic links">
-        <a href="mailto:cs26resch11010@iith.ac.in" class="pill-link primary-pill">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-          </svg>
-          <span>cs26resch11010@iith.ac.in</span>
-        </a>
+      <p>
+        I am a PhD student in Computer Science and Engineering at IIT Hyderabad, advised by
+        <a href="https://people.iith.ac.in/ramakrishna/" target="_blank" rel="noopener noreferrer">Dr. Ramakrishna Upadrasta</a>
+        in the <a href="https://compilers.cse.iith.ac.in/" target="_blank" rel="noopener noreferrer">Compilers Group</a>.
+        Previously, I completed my M.Tech in Computer Science and Engineering at IIT Hyderabad.
+      </p>
+      <p>
+        My research interests are in static program analysis, polyhedral compilation,
+        abstract interpretation, and compiler optimizations.
+      </p>
+    </header>
 
-        <button
-          type="button"
-          class="pill-link copy-email-btn"
-          data-copy="cs26resch11010@iith.ac.in"
-          aria-label="Copy email address"
-        >
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          <span class="copy-label">Copy Email</span>
-        </button>
-
-        <a href="https://github.com/NeyagapulaSiddhartha" target="_blank" rel="noopener noreferrer" class="pill-link">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
-            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.98 10.98 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
-          </svg>
-          <span>GitHub</span>
-        </a>
-
-        <a href="https://compilers.cse.iith.ac.in/" target="_blank" rel="noopener noreferrer" class="pill-link">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2 2 7l10 5 10-5-10-5Z"></path>
-            <path d="m2 17 10 5 10-5"></path>
-            <path d="m2 12 10 5 10-5"></path>
-          </svg>
-          <span>Compilers Lab</span>
-        </a>
-      </div>
-
-      <!-- Research Interests Tags -->
-      <div class="interest-bar" aria-label="Research interests">
-        <span class="interest-label">Interests</span>
-        <ul class="tag-list">
-          <li>Static Program Analysis</li>
-          <li>Polyhedral Compilation</li>
-          <li>Abstract Interpretation</li>
-          <li>Compiler Optimizations</li>
-          <li>Concurrency Bug Detection</li>
-          <li>LLVM &amp; MLIR</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- News / Recent Updates -->
-    <section class="section" id="news" aria-labelledby="news-heading">
-      <h2 id="news-heading" class="section-title">Updates</h2>
-      <ul class="news-list">
-        <li class="news-item">
-          <span class="news-date">2026</span>
-          <span class="news-text">
-            Our paper <em>FindUs: Static Detection of Use-After-Scope Violations for Multi-threaded Programs</em>
-            was published at the <strong>33rd International Static Analysis Symposium (SAS 2026)</strong>.
-          </span>
-        </li>
-        <li class="news-item">
-          <span class="news-date">Jul 2026</span>
-          <span class="news-text">
-            Joined the PhD program in Computer Science &amp; Engineering at <strong>IIT Hyderabad</strong>
-            under <a href="https://people.iith.ac.in/ramakrishna/" target="_blank" rel="noopener noreferrer">Dr. Ramakrishna Upadrasta</a>.
-          </span>
-        </li>
-        <li class="news-item">
-          <span class="news-date">Jun 2026</span>
-          <span class="news-text">
-            Completed M.Tech in Computer Science &amp; Engineering at <strong>IIT Hyderabad</strong> (CGPA: 8.7).
-          </span>
-        </li>
-      </ul>
-    </section>
-
-    <!-- Publications -->
-    <section class="section" id="publications" aria-labelledby="publications-heading">
-      <h2 id="publications-heading" class="section-title">Publications</h2>
-
-      <ol class="pub-list">
-        <li class="pub-item">
-          <div class="pub-venue-row">
-            <span class="venue-badge">SAS 2026</span>
-            <span class="pub-series">33rd International Static Analysis Symposium · Springer LNCS 16977</span>
+    <main>
+      <section id="news">
+        <h2>News</h2>
+        <dl class="timeline">
+          <div class="timeline-row">
+            <dt>2026</dt>
+            <dd>
+              Our paper
+              <a href="https://conf.researchr.org/details/splash-issta-2026/sas-2026-papers/3/FINDUS-Static-Detection-of-Use-After-Scope-Violations-for-Multi-threaded-Programs" target="_blank" rel="noopener noreferrer"><em>FindUs: Static Detection of Use-After-Scope Violations for Multi-threaded Programs</em></a>
+              was published at SAS 2026.
+            </dd>
           </div>
-
-          <h3 class="pub-title">
-            <a href="https://conf.researchr.org/details/splash-issta-2026/sas-2026-papers/3/FINDUS-Static-Detection-of-Use-After-Scope-Violations-for-Multi-threaded-Programs" target="_blank" rel="noopener noreferrer">
-              FindUs: Static Detection of Use-After-Scope Violations for Multi-threaded Programs
-            </a>
-          </h3>
-
-          <p class="pub-authors">
-            MarutiSairam V. Annaluru,
-            <strong class="author-self">Siddhartha Neyagapula</strong>,
-            Raj Ambekar,
-            Ramakrishna Upadrasta,
-            Jyothi Vedurada
-          </p>
-
-          <div class="pub-actions">
-            <a href="https://conf.researchr.org/details/splash-issta-2026/sas-2026-papers/3/FINDUS-Static-Detection-of-Use-After-Scope-Violations-for-Multi-threaded-Programs" target="_blank" rel="noopener noreferrer" class="action-chip">
-              Paper
-            </a>
-            <button type="button" class="action-chip toggle-drawer" data-target="abstract-findus" aria-expanded="false">
-              Abstract
-            </button>
-            <button type="button" class="action-chip toggle-drawer" data-target="bibtex-findus" aria-expanded="false">
-              BibTeX
-            </button>
+          <div class="timeline-row">
+            <dt>Jul 2026</dt>
+            <dd>Started my PhD in CSE at IIT Hyderabad.</dd>
           </div>
-
-          <div id="abstract-findus" class="pub-drawer" hidden>
-            <p>
-              <strong>FindUs</strong> is a static analysis framework for detecting Multi-Threaded Use-After-Scope
-              (MTUAS) violations in C/C++ programs—a class of lifetime bugs where a concurrent thread accesses a
-              stack-allocated variable after its declaring scope has ended. Because these bugs depend on specific
-              thread interleavings, they frequently escape standard testing and dynamic sanitizers. FindUs combines a
-              value-flow pre-analysis identifying thread-shared stack objects with an inter-procedural, flow-sensitive,
-              and context-sensitive data-flow analysis tracking object availability and join anticipability, detecting
-              previously unknown bugs in real-world open-source software.
-            </p>
+          <div class="timeline-row">
+            <dt>Jun 2026</dt>
+            <dd>Completed M.Tech in CSE at IIT Hyderabad.</dd>
           </div>
+        </dl>
+      </section>
 
-          <div id="bibtex-findus" class="pub-drawer" hidden>
-            <div class="bibtex-header">
-              <span>BibTeX Citation</span>
-              <button
-                type="button"
-                class="copy-inline-btn"
-                data-copy-target="bibtex-findus-code"
-              >
-                Copy
-              </button>
+      <section id="publications">
+        <h2>Publications</h2>
+        <ul class="pubs">
+          <li class="pub">
+            <div class="pub-title">
+              <a href="https://conf.researchr.org/details/splash-issta-2026/sas-2026-papers/3/FINDUS-Static-Detection-of-Use-After-Scope-Violations-for-Multi-threaded-Programs" target="_blank" rel="noopener noreferrer">
+                FindUs: Static Detection of Use-After-Scope Violations for Multi-threaded Programs
+              </a>
             </div>
-            <pre><code id="bibtex-findus-code">@inproceedings{annaluru2026findus,
+            <div class="pub-authors">
+              MarutiSairam V. Annaluru,
+              <span class="me">Siddhartha Neyagapula</span>,
+              Raj Ambekar,
+              Ramakrishna Upadrasta,
+              Jyothi Vedurada
+            </div>
+            <div class="pub-venue">
+              <em>33rd International Static Analysis Symposium (SAS 2026)</em>, LNCS 16977, Springer.
+            </div>
+            <div class="pub-links">
+              [<a href="https://conf.researchr.org/details/splash-issta-2026/sas-2026-papers/3/FINDUS-Static-Detection-of-Use-After-Scope-Violations-for-Multi-threaded-Programs" target="_blank" rel="noopener noreferrer">paper</a>]
+              [<button type="button" class="text-btn" data-toggle="abstract-findus" aria-expanded="false">abstract</button>]
+              [<button type="button" class="text-btn" data-toggle="bibtex-findus" aria-expanded="false">bibtex</button>]
+            </div>
+
+            <div id="abstract-findus" class="disclosure" hidden>
+              <p>
+                FindUs is a static analysis framework for detecting Multi-Threaded Use-After-Scope (MTUAS)
+                violations in C/C++ programs—a class of lifetime bugs where a concurrent thread accesses a
+                stack-allocated variable after its declaring scope has ended. Because these bugs depend on
+                specific thread interleavings, they frequently escape standard testing and dynamic sanitizers.
+                FindUs combines a value-flow pre-analysis identifying thread-shared stack objects with an
+                inter-procedural, flow-sensitive, and context-sensitive data-flow analysis tracking object
+                availability and join anticipability, detecting previously unknown bugs in real-world
+                open-source software.
+              </p>
+            </div>
+
+            <div id="bibtex-findus" class="disclosure" hidden>
+              <div class="bib-bar">
+                <button type="button" class="text-btn" data-copy="bibtex-findus-code">copy bibtex</button>
+              </div>
+              <pre><code id="bibtex-findus-code">@inproceedings{annaluru2026findus,
   author    = {Annaluru, MarutiSairam V. and Neyagapula, Siddhartha and Ambekar, Raj and Upadrasta, Ramakrishna and Vedurada, Jyothi},
   title     = {FindUs: Static Detection of Use-After-Scope Violations for Multi-threaded Programs},
   booktitle = {Static Analysis: 33rd International Symposium (SAS 2026)},
@@ -261,147 +137,69 @@
   year      = {2026},
   doi       = {10.1007/978-3-032-40374-2_8}
 }</code></pre>
-          </div>
-        </li>
-      </ol>
-    </section>
+            </div>
+          </li>
+        </ul>
+      </section>
 
-    <!-- Teaching -->
-    <section class="section" id="teaching" aria-labelledby="teaching-heading">
-      <h2 id="teaching-heading" class="section-title">Teaching</h2>
-
-      <div class="entry-list">
-        <article class="entry-item">
-          <div class="entry-left">
-            <span class="course-code">CS 5260</span>
-          </div>
-          <div class="entry-body">
-            <h3>Teaching Assistant — Compiler Optimizations</h3>
-            <p class="entry-sub">Indian Institute of Technology Hyderabad</p>
-            <ul class="compact-list">
-              <li>Developed and graded assignments and problem sets covering core and advanced compiler optimization techniques.</li>
-              <li>Delivered lectures on <strong>DJ-graphs</strong> and <strong>linear-time &phi;-placement</strong> for SSA construction.</li>
-            </ul>
-          </div>
-        </article>
-
-        <article class="entry-item">
-          <div class="entry-left">
-            <span class="course-code">CS 3423</span>
-          </div>
-          <div class="entry-body">
-            <h3>Teaching Assistant — Compilers II</h3>
-            <p class="entry-sub">Indian Institute of Technology Hyderabad</p>
-            <ul class="compact-list">
-              <li>Assisted students with core compiler phases including parsing, intermediate representations, and code generation.</li>
-              <li>Introduced students to the <strong>LLVM toolchain</strong> and key concepts of LLVM IR; conducted vivas and assignment evaluations.</li>
-            </ul>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- Education & Achievements -->
-    <section class="section" id="education" aria-labelledby="education-heading">
-      <h2 id="education-heading" class="section-title">Education</h2>
-
-      <div class="entry-list">
-        <div class="entry-item">
-          <div class="entry-left">
-            <span class="year-span">2026 – Present</span>
-          </div>
-          <div class="entry-body">
-            <h3>Ph.D. in Computer Science &amp; Engineering</h3>
-            <p class="entry-sub">
-              <a href="https://iith.ac.in/" target="_blank" rel="noopener noreferrer">Indian Institute of Technology Hyderabad</a>
-              · Advisor: <a href="https://people.iith.ac.in/ramakrishna/" target="_blank" rel="noopener noreferrer">Dr. Ramakrishna Upadrasta</a>
+      <section id="teaching">
+        <h2>Teaching</h2>
+        <ul class="plain-list">
+          <li>
+            <strong><span class="mono">CS 5260</span>: Compiler Optimizations</strong> — Teaching Assistant, IIT Hyderabad
+            <p class="item-note">
+              Designed and graded assignments and problem sets; delivered lectures on DJ-graphs and linear-time &phi;-placement.
             </p>
-          </div>
-        </div>
-
-        <div class="entry-item">
-          <div class="entry-left">
-            <span class="year-span">2023 – 2026</span>
-          </div>
-          <div class="entry-body">
-            <h3>M.Tech in Computer Science &amp; Engineering</h3>
-            <p class="entry-sub">
-              <a href="https://iith.ac.in/" target="_blank" rel="noopener noreferrer">Indian Institute of Technology Hyderabad</a>
-              · CGPA: 8.7 / 10
+          </li>
+          <li>
+            <strong><span class="mono">CS 3423</span>: Compilers II</strong> — Teaching Assistant, IIT Hyderabad
+            <p class="item-note">
+              Assisted with parsing, code generation, and LLVM IR; conducted assignment evaluations and vivas.
             </p>
+          </li>
+        </ul>
+      </section>
+
+      <section id="education">
+        <h2>Education</h2>
+        <dl class="timeline">
+          <div class="timeline-row">
+            <dt>2026 – present</dt>
+            <dd>
+              <strong>Ph.D. in Computer Science and Engineering</strong>, IIT Hyderabad<br />
+              <span class="muted">Advisor: <a href="https://people.iith.ac.in/ramakrishna/" target="_blank" rel="noopener noreferrer">Dr. Ramakrishna Upadrasta</a></span>
+            </dd>
           </div>
-        </div>
-
-        <div class="entry-item">
-          <div class="entry-left">
-            <span class="year-span">2018 – 2022</span>
+          <div class="timeline-row">
+            <dt>2023 – 2026</dt>
+            <dd>
+              <strong>M.Tech in Computer Science and Engineering</strong>, IIT Hyderabad
+            </dd>
           </div>
-          <div class="entry-body">
-            <h3>B.Tech in Computer Science &amp; Engineering</h3>
-            <p class="entry-sub">
-              <a href="https://jntugvcev.edu.in/" target="_blank" rel="noopener noreferrer">Jawaharlal Nehru Technological University Gurajada, Vizianagaram (JNTU-GV)</a>
-              · CGPA: 7.39 / 10
-            </p>
+          <div class="timeline-row">
+            <dt>2018 – 2022</dt>
+            <dd>
+              <strong>B.Tech in Computer Science and Engineering</strong>,
+              <a href="https://jntugvcev.edu.in/" target="_blank" rel="noopener noreferrer">JNTU-GV, Vizianagaram</a>
+            </dd>
           </div>
-        </div>
-      </div>
+        </dl>
+      </section>
 
-      <!-- Honors, Technical Skills & Coursework -->
-      <div class="subgrid">
-        <div class="subblock">
-          <h3 class="subsection-title">Scholastic Achievement</h3>
-          <p class="subblock-text">
-            Secured <strong>All India Rank 860</strong> in <strong>GATE 2023</strong> (Computer Science &amp; Engineering).
-          </p>
+      <section id="misc">
+        <h2>Misc</h2>
+        <ul class="plain-list compact">
+          <li>Secured All India Rank 860 in GATE 2023 (Computer Science and Engineering).</li>
+          <li>Outside work, I enjoy playing chess and basketball.</li>
+        </ul>
+      </section>
+    </main>
 
-          <h3 class="subsection-title spaced-top">Technical Skills</h3>
-          <ul class="tag-list compact-tags">
-            <li>LLVM</li>
-            <li>MLIR</li>
-            <li>C</li>
-            <li>C++</li>
-            <li>Python</li>
-            <li>Data Structures &amp; Algorithms</li>
-            <li>Machine Learning</li>
-            <li>Deep Learning</li>
-            <li>SQL</li>
-          </ul>
-        </div>
-
-        <div class="subblock">
-          <h3 class="subsection-title">Selected Graduate Coursework</h3>
-          <ul class="course-list">
-            <li>Advanced Compiler Optimization</li>
-            <li>Introduction to Program Analysis &amp; Compiler Optimization</li>
-            <li>Topics in Compiler Optimization</li>
-            <li>Advanced Compiler Engineering</li>
-            <li>Advanced Data Structures</li>
-            <li>Convex Optimization</li>
-            <li>Deep Learning — Foundations of Machine Learning</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Personal / Beyond Research -->
-    <section class="section section-compact" aria-labelledby="personal-heading">
-      <h2 id="personal-heading" class="section-title">Beyond Research</h2>
-      <p class="personal-text">
-        Outside of compilers and static analysis, I enjoy playing <strong>chess</strong> and <strong>basketball</strong>.
-      </p>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <p>&copy; <span id="current-year">2026</span> Siddhartha Neyagapula · IIT Hyderabad</p>
-      <div class="footer-links">
-        <a href="mailto:cs26resch11010@iith.ac.in">Email</a>
-        <a href="https://github.com/NeyagapulaSiddhartha" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="#top">Back to top &uarr;</a>
-      </div>
-    </div>
-  </footer>
+    <footer>
+      <span>Last updated: December 2026</span>
+      <span>IIT Hyderabad</span>
+    </footer>
+  </div>
 
   <script src="script.js"></script>
 </body>
